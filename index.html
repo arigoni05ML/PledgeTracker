@@ -13,19 +13,24 @@
 <meta name="apple-mobile-web-app-title" content="Pledge">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
-  // Apply the saved theme before first paint so there's no flash
+  // Apply the saved theme & style before first paint so there's no flash
   (function(){
     try {
       var s = JSON.parse(localStorage.getItem("pledgeEod.v1") || "{}");
-      var t = s.config && s.config.theme;
-      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      var c = s.config || {};
+      if (c.theme === "light" || c.theme === "dark") document.documentElement.setAttribute("data-theme", c.theme);
+      if (c.style === "liquid" || c.style === "frosted" || c.style === "oneui" || c.style === "classic") {
+        document.documentElement.setAttribute("data-style", c.style);
+      }
+      if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add("is-blink");
     } catch(e) {}
   })();
 </script>
 <style>
   :root{
     --bg:#f2f2f7; --card:#ffffff; --text:#1c1c1e; --muted:#6e6e73; --border:#e3e3e8;
-    --input:#f7f7f9; --field:#f2f2f7; --track:#e9e9ea; --accent:#e60000; --good:#16a34a; --bad:#dc2626;
+    --input:#f7f7f9; --field:#f2f2f7; --track:#e9e9ea; --accent:#e60000; --accent-t:#e60000; --good:#16a34a; --bad:#dc2626;
+    --focus:rgba(230,0,0,.16); --bicon:rgba(230,0,0,.1);
     --preview:#e7f8ec; --sheet:#f2f2f7; --group:#ffffff; --on:#34c759;
     --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05);
     --spring:cubic-bezier(.32,.72,0,1); --bounce:cubic-bezier(.34,1.56,.64,1);
@@ -34,13 +39,17 @@
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --bg:#0f0f10; --card:#1c1c1e; --text:#f4f4f5; --muted:#a1a1aa; --border:#2e2e32;
-      --input:#2c2c2e; --field:#3a3a3c; --track:#39393d; --preview:#12261a; --sheet:#1c1c1e; --group:#2c2c2e;
+      --input:#2c2c2e; --field:#3a3a3c; --track:#39393d; --accent-t:#ff6961; --bad:#ff6961;
+      --focus:rgba(255,105,97,.28); --bicon:rgba(255,105,97,.18);
+      --preview:#12261a; --sheet:#1c1c1e; --group:#2c2c2e;
       --shadow:none; color-scheme:dark;
     }
   }
   :root[data-theme="dark"]{
     --bg:#0f0f10; --card:#1c1c1e; --text:#f4f4f5; --muted:#a1a1aa; --border:#2e2e32;
-    --input:#2c2c2e; --field:#3a3a3c; --track:#39393d; --preview:#12261a; --sheet:#1c1c1e; --group:#2c2c2e;
+    --input:#2c2c2e; --field:#3a3a3c; --track:#39393d; --accent-t:#ff6961; --bad:#ff6961;
+    --focus:rgba(255,105,97,.28); --bicon:rgba(255,105,97,.18);
+    --preview:#12261a; --sheet:#1c1c1e; --group:#2c2c2e;
     --shadow:none; color-scheme:dark;
   }
   html.theming *, html.theming *::before, html.theming *::after{
@@ -83,11 +92,12 @@
   @keyframes inR{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
   @keyframes inL{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
   .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card[hidden]{display:none}
   .card h2{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
   label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
   input,textarea,select{font-family:inherit;color:var(--text)}
   input{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--input);transition:border-color .2s,box-shadow .25s var(--spring)}
-  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(230,0,0,.16)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent-t);box-shadow:0 0 0 3px var(--focus)}
   .pledge-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .metric{display:grid;grid-template-columns:1fr auto 1fr 52px;align-items:end;gap:8px;padding:10px 0;border-top:1px solid var(--border)}
   .metric:first-of-type{border-top:0;padding-top:0}
@@ -117,7 +127,7 @@
   .banner{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:14px;box-shadow:var(--shadow);transition:opacity .35s var(--spring),transform .5s var(--spring);opacity:0;transform:translateY(-10px) scale(.97)}
   .bwrap.in .banner{opacity:1;transform:none}
   .bwrap.out .banner{opacity:0;transform:translateY(-10px) scale(.97)}
-  .bicon{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:20px;background:rgba(230,0,0,.1)}
+  .bicon{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:20px;background:var(--bicon)}
   .banner .txt{flex:1;min-width:0;font-size:13px;color:var(--muted)}
   .banner .txt b{display:block;font-size:15px;color:var(--text)}
   .banner .go{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;cursor:pointer;transition:transform .2s var(--spring)}
@@ -127,8 +137,9 @@
   /* bottom actions */
   .actions{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:10px 16px max(10px,env(safe-area-inset-bottom));z-index:5}
   .actions-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px}
-  .btn{border:0;border-radius:14px;padding:14px 10px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .25s var(--spring),filter .2s}
+  .btn{border:0;border-radius:14px;padding:14px 10px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .25s var(--spring),filter .2s,opacity .2s}
   .btn:active{transform:scale(.95);filter:brightness(.92)}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;filter:none}
   .btn.primary{background:var(--accent);color:#fff}
   .btn.wa{background:#25d366;color:#06311a}
   .btn.ghost{background:var(--input);color:var(--text);border:1px solid var(--border)}
@@ -146,7 +157,7 @@
   .grabber{width:38px;height:5px;border-radius:3px;background:var(--muted);opacity:.4;margin:0 auto 8px}
   .sheet-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
   .sheet-bar h2{margin:0;font-size:17px;font-weight:700}
-  .done{justify-self:end;border:0;background:none;color:var(--accent);font-size:17px;font-weight:700;padding:6px 0;cursor:pointer;transition:opacity .2s}
+  .done{justify-self:end;border:0;background:none;color:var(--accent-t);font-size:17px;font-weight:700;padding:6px 0;cursor:pointer;transition:opacity .2s}
   .done:active{opacity:.5}
   .sheet-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
   .sect{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:24px 14px 7px}
@@ -157,7 +168,7 @@
   .row{display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:48px;position:relative;width:100%;border:0;background:none;text-align:left;font-size:16px}
   .row + .row::before,.item + .item::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:1px solid var(--border)}
   .rl{flex:1}
-  .row.link{color:var(--accent);font-weight:600;cursor:pointer;transition:background .2s}
+  .row.link{color:var(--accent-t);font-weight:600;cursor:pointer;transition:background .2s}
   .row.link:active{background:var(--field)}
   .row.danger-t{color:var(--bad);justify-content:center}
   .group input,.group textarea,.group select{background:var(--field);border:0;font-size:16px;padding:8px 10px;border-radius:8px}
@@ -214,16 +225,331 @@
   .ed-grid label > span{display:block;font-size:12px;color:var(--muted);margin:0 0 3px 2px}
   .ed-grid select{width:100%}
   .del{margin-top:10px;border:0;background:none;color:var(--bad);font-weight:600;font-size:15px;padding:6px 2px;cursor:pointer}
-  .addbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--group);color:var(--accent);font-weight:600;font-size:16px;padding:13px;cursor:pointer;transition:transform .25s var(--spring)}
+  .addbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--group);color:var(--accent-t);font-weight:600;font-size:16px;padding:13px;cursor:pointer;transition:transform .25s var(--spring)}
   .addbtn:active{transform:scale(.97)}
 
   /* templates */
   .tpl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .tpl-head label{font-weight:600;font-size:15px}
-  .tlink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;padding:4px 0}
+  .tlink{border:0;background:none;color:var(--accent-t);font-size:14px;font-weight:600;cursor:pointer;padding:4px 0}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .chip{border:0;border-radius:999px;background:var(--field);color:var(--text);font-size:13px;padding:6px 10px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;transition:transform .2s var(--spring),background .2s}
-  .chip:active{transform:scale(.9);background:rgba(230,0,0,.15)}
+  .chip:active{transform:scale(.9);background:var(--bicon)}
+
+  /* ---------- ambient backdrop & svg filters ---------- */
+  .svg-filters{position:absolute;width:0;height:0;pointer-events:none}
+  .ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+  .ambient-bg .orb{position:absolute;border-radius:50%;will-change:transform,border-radius}
+  main{position:relative;z-index:1}
+
+  /* ---------- LIQUID GLASS THEME (fluid morphing + elastic viscous spring) ---------- */
+  :root[data-style="liquid"]{
+    --spring:cubic-bezier(.22,1.32,.36,1);
+    --bounce:cubic-bezier(.16,1.48,.3,1);
+    --bg:#f8f8f9;
+    --card:rgba(255,255,255,.62);
+    --border:rgba(255,255,255,.84);
+    --input:rgba(255,255,255,.58);
+    --field:rgba(255,255,255,.56);
+    --track:rgba(28,28,32,.14);
+    --preview:rgba(220,252,231,.66);
+    --sheet:rgba(250,250,252,.76);
+    --group:rgba(255,255,255,.68);
+    --shadow:0 8px 32px rgba(0,0,0,.08), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(255,255,255,.32);
+  }
+  @media (prefers-color-scheme: dark){
+    :root[data-style="liquid"]:not([data-theme="light"]){
+      --bg:#050506;
+      --card:rgba(18,18,20,.62);
+      --border:rgba(255,255,255,.16);
+      --input:rgba(255,255,255,.09);
+      --field:rgba(255,255,255,.11);
+      --track:rgba(255,255,255,.12);
+      --preview:rgba(16,46,28,.64);
+      --sheet:rgba(14,14,16,.76);
+      --group:rgba(28,28,30,.68);
+      --shadow:0 10px 36px rgba(0,0,0,.5), inset 0 1.5px 1px rgba(255,255,255,.22), inset 0 -1px 2px rgba(255,255,255,.06);
+    }
+  }
+  :root[data-style="liquid"][data-theme="dark"]{
+    --bg:#050506;
+    --card:rgba(18,18,20,.62);
+    --border:rgba(255,255,255,.16);
+    --input:rgba(255,255,255,.09);
+    --field:rgba(255,255,255,.11);
+    --track:rgba(255,255,255,.12);
+    --preview:rgba(16,46,28,.64);
+    --sheet:rgba(14,14,16,.76);
+    --group:rgba(28,28,30,.68);
+    --shadow:0 10px 36px rgba(0,0,0,.5), inset 0 1.5px 1px rgba(255,255,255,.22), inset 0 -1px 2px rgba(255,255,255,.06);
+  }
+  :root[data-style="liquid"] .ambient-bg{display:block;filter:url(#liquid-bg-morph)}
+  :root[data-style="liquid"] .ambient-bg .orb-1{
+    width:74vmax;height:74vmax;left:-18vmax;top:-16vmax;
+    background:radial-gradient(circle at 35% 35%,rgba(230,0,0,.44),rgba(255,48,48,.18) 54%,transparent 75%);
+    animation:liqOrb1 16s ease-in-out infinite alternate;
+  }
+  :root[data-style="liquid"] .ambient-bg .orb-2{
+    width:68vmax;height:68vmax;right:-20vmax;top:24vh;
+    background:radial-gradient(circle at 60% 40%,rgba(20,20,24,.24),rgba(40,40,46,.10) 54%,transparent 76%);
+    animation:liqOrb2 19s ease-in-out infinite alternate;
+  }
+  :root[data-style="liquid"] .ambient-bg .orb-3{
+    width:66vmax;height:66vmax;left:10vw;bottom:-22vmax;
+    background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.88),rgba(230,0,0,.28) 56%,transparent 76%);
+    animation:liqOrb3 22s ease-in-out infinite alternate;
+  }
+  @media (prefers-color-scheme: dark){
+    :root[data-style="liquid"]:not([data-theme="light"]) .ambient-bg .orb-1{
+      background:radial-gradient(circle at 35% 35%,rgba(230,0,0,.52),rgba(145,0,0,.22) 55%,transparent 76%);
+    }
+    :root[data-style="liquid"]:not([data-theme="light"]) .ambient-bg .orb-2{
+      background:radial-gradient(circle at 60% 40%,rgba(255,255,255,.15),rgba(200,200,206,.05) 54%,transparent 76%);
+    }
+    :root[data-style="liquid"]:not([data-theme="light"]) .ambient-bg .orb-3{
+      background:radial-gradient(circle at 50% 50%,rgba(255,40,40,.36),rgba(32,0,0,.18) 56%,transparent 76%);
+    }
+  }
+  :root[data-style="liquid"][data-theme="dark"] .ambient-bg .orb-1{
+    background:radial-gradient(circle at 35% 35%,rgba(230,0,0,.52),rgba(145,0,0,.22) 55%,transparent 76%);
+  }
+  :root[data-style="liquid"][data-theme="dark"] .ambient-bg .orb-2{
+    background:radial-gradient(circle at 60% 40%,rgba(255,255,255,.15),rgba(200,200,206,.05) 54%,transparent 76%);
+  }
+  :root[data-style="liquid"][data-theme="dark"] .ambient-bg .orb-3{
+    background:radial-gradient(circle at 50% 50%,rgba(255,40,40,.36),rgba(32,0,0,.18) 56%,transparent 76%);
+  }
+  @keyframes liqOrb1{
+    0%{transform:translate(0,0) scale(1) rotate(0deg);border-radius:42% 58% 64% 36%/46% 40% 60% 54%}
+    50%{transform:translate(10vw,6vh) scale(1.08) rotate(35deg);border-radius:58% 42% 38% 62%/54% 62% 38% 46%}
+    100%{transform:translate(4vw,12vh) scale(.96) rotate(70deg);border-radius:48% 52% 56% 44%/38% 56% 44% 62%}
+  }
+  @keyframes liqOrb2{
+    0%{transform:translate(0,0) scale(1);border-radius:55% 45% 40% 60%/60% 44% 56% 40%}
+    50%{transform:translate(-12vw,-8vh) scale(1.1);border-radius:40% 60% 58% 42%/44% 62% 38% 56%}
+    100%{transform:translate(-6vw,10vh) scale(.94);border-radius:62% 38% 46% 54%/52% 40% 60% 48%}
+  }
+  @keyframes liqOrb3{
+    0%{transform:translate(0,0) scale(1);border-radius:48% 52% 62% 38%/52% 46% 54% 48%}
+    100%{transform:translate(-8vw,-10vh) scale(1.12);border-radius:60% 40% 44% 56%/42% 60% 40% 58%}
+  }
+  :root[data-style="liquid"] header{
+    top:max(8px,env(safe-area-inset-top));
+    margin:0 auto;max-width:560px;width:calc(100% - 20px);
+    border-radius:26px;padding:12px 16px;
+    background:rgba(218,16,28,.62);
+    border:1px solid rgba(255,255,255,.38);
+    box-shadow:0 12px 34px rgba(180,10,20,.22), inset 0 1.5px 1px rgba(255,255,255,.55), inset 0 -1px 2px rgba(255,255,255,.2);
+    backdrop-filter:blur(22px) saturate(195%) brightness(1.06);
+    -webkit-backdrop-filter:blur(22px) saturate(195%) brightness(1.06);
+  }
+  :root[data-style="liquid"] main{padding-top:20px}
+  :root[data-style="liquid"] .card,
+  :root[data-style="liquid"] .banner{
+    border-radius:24px;
+    backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+    -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+    transition:transform .5s var(--spring),box-shadow .5s var(--spring),background-color .45s var(--spring);
+  }
+  :root[data-style="liquid"] .actions{
+    left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));
+    max-width:560px;margin:0 auto;border-radius:26px;padding:8px;
+    background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);
+    backdrop-filter:blur(24px) saturate(195%) brightness(1.06);
+    -webkit-backdrop-filter:blur(24px) saturate(195%) brightness(1.06);
+  }
+  :root[data-style="liquid"] .sheet{
+    border-radius:28px 28px 0 0;
+    backdrop-filter:blur(28px) saturate(190%);
+    -webkit-backdrop-filter:blur(28px) saturate(190%);
+    border-top:1px solid var(--border);
+    transition:transform .62s var(--spring);
+  }
+  :root[data-style="liquid"] .group{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  :root[data-style="liquid"] .seg{border-radius:999px}
+  :root[data-style="liquid"] .seg .thumb{
+    border-radius:999px;
+    background:rgba(255,255,255,.82);
+    box-shadow:0 4px 14px rgba(0,0,0,.14), inset 0 1.5px 1px rgba(255,255,255,.95);
+    transition:transform .54s var(--spring);
+  }
+  :root[data-style="liquid"] .seg.morphing .thumb{animation:liqStretch .54s var(--spring)}
+  @keyframes liqStretch{
+    0%,100%{transform:translateX(calc(var(--i) * 100%)) scale(1,1)}
+    42%{transform:translateX(calc(var(--i) * 100%)) scale(1.16,.84)}
+  }
+  :root[data-style="liquid"][data-theme="dark"] .seg .thumb{background:rgba(255,255,255,.22)}
+  @media (prefers-color-scheme: dark){ :root[data-style="liquid"]:not([data-theme="light"]) .seg .thumb{background:rgba(255,255,255,.22)} }
+  :root[data-style="liquid"][data-theme="dark"] #tabs button[aria-selected="true"]{color:#fff}
+  @media (prefers-color-scheme: dark){ :root[data-style="liquid"]:not([data-theme="light"]) #tabs button[aria-selected="true"]{color:#fff} }
+  :root[data-style="liquid"] .btn,
+  :root[data-style="liquid"] .addbtn,
+  :root[data-style="liquid"] input,
+  :root[data-style="liquid"] .tick{border-radius:16px}
+  :root[data-style="liquid"] .btn{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45), 0 4px 12px rgba(0,0,0,.1);transition:transform .48s var(--bounce),filter .2s,opacity .2s}
+  :root[data-style="liquid"] .btn:active{transform:scale(.95,.91)}
+  :root[data-style="liquid"] .panel.in-r{animation:liqInR .58s var(--spring)}
+  :root[data-style="liquid"] .panel.in-l{animation:liqInL .58s var(--spring)}
+  @keyframes liqInR{from{opacity:0;transform:translateX(30px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes liqInL{from{opacity:0;transform:translateX(-30px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  /* Blink/Chromium gets physical SVG lens displacement of cards & text scrolling behind glass bars */
+  html.is-blink[data-style="liquid"] header,
+  html.is-blink[data-style="liquid"] .actions{
+    backdrop-filter:url(#liquid-lens) blur(14px) saturate(195%) brightness(1.06);
+  }
+
+  /* ---------- FROSTED GLASS THEME (matte acrylic + calm airy deceleration, zero bounce) ---------- */
+  :root[data-style="frosted"]{
+    --spring:cubic-bezier(.16,1,.3,1);
+    --bounce:cubic-bezier(.16,1,.3,1);
+    --bg:#f5f5f7;
+    --card:rgba(255,255,255,.74);
+    --border:rgba(255,255,255,.8);
+    --input:rgba(255,255,255,.6);
+    --field:rgba(255,255,255,.58);
+    --track:rgba(28,28,32,.14);
+    --preview:rgba(231,248,236,.78);
+    --sheet:rgba(246,246,248,.84);
+    --group:rgba(255,255,255,.78);
+    --shadow:0 4px 20px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root[data-style="frosted"]:not([data-theme="light"]){
+      --bg:#060607;
+      --card:rgba(20,20,22,.74);
+      --border:rgba(255,255,255,.12);
+      --input:rgba(255,255,255,.08);
+      --field:rgba(255,255,255,.1);
+      --track:rgba(255,255,255,.11);
+      --preview:rgba(18,38,26,.72);
+      --sheet:rgba(16,16,18,.84);
+      --group:rgba(28,28,30,.78);
+      --shadow:0 8px 28px rgba(0,0,0,.42);
+    }
+  }
+  :root[data-style="frosted"][data-theme="dark"]{
+    --bg:#060607;
+    --card:rgba(20,20,22,.74);
+    --border:rgba(255,255,255,.12);
+    --input:rgba(255,255,255,.08);
+    --field:rgba(255,255,255,.1);
+    --track:rgba(255,255,255,.11);
+    --preview:rgba(18,38,26,.72);
+    --sheet:rgba(16,16,18,.84);
+    --group:rgba(28,28,30,.78);
+    --shadow:0 8px 28px rgba(0,0,0,.42);
+  }
+  :root[data-style="frosted"] .ambient-bg{display:block}
+  :root[data-style="frosted"] .ambient-bg .orb-1{
+    width:80vmax;height:80vmax;left:-22vmax;top:-24vmax;
+    background:radial-gradient(circle,rgba(230,0,0,.22),transparent 70%);
+    animation:frostBreath 26s ease-in-out infinite alternate;
+  }
+  :root[data-style="frosted"] .ambient-bg .orb-2{
+    width:75vmax;height:75vmax;right:-24vmax;bottom:-18vmax;
+    background:radial-gradient(circle,rgba(24,24,28,.14),transparent 70%);
+    animation:frostBreath 32s ease-in-out infinite alternate-reverse;
+  }
+  @media (prefers-color-scheme: dark){
+    :root[data-style="frosted"]:not([data-theme="light"]) .ambient-bg .orb-1{
+      background:radial-gradient(circle,rgba(230,0,0,.30),transparent 70%);
+    }
+    :root[data-style="frosted"]:not([data-theme="light"]) .ambient-bg .orb-2{
+      background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%);
+    }
+  }
+  :root[data-style="frosted"][data-theme="dark"] .ambient-bg .orb-1{
+    background:radial-gradient(circle,rgba(230,0,0,.30),transparent 70%);
+  }
+  :root[data-style="frosted"][data-theme="dark"] .ambient-bg .orb-2{
+    background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%);
+  }
+  @keyframes frostBreath{0%{transform:translate(0,0) scale(1)}100%{transform:translate(3vw,4vh) scale(1.06)}}
+  :root[data-style="frosted"] header{
+    background:rgba(216,16,26,.76);
+    border-bottom:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(30px) saturate(140%);
+    -webkit-backdrop-filter:blur(30px) saturate(140%);
+  }
+  :root[data-style="frosted"] .card,
+  :root[data-style="frosted"] .banner,
+  :root[data-style="frosted"] .actions,
+  :root[data-style="frosted"] .sheet{
+    backdrop-filter:blur(32px) saturate(135%);
+    -webkit-backdrop-filter:blur(32px) saturate(135%);
+  }
+  :root[data-style="frosted"] .card,
+  :root[data-style="frosted"] .banner{border-radius:18px}
+  :root[data-style="frosted"] .btn:active{transform:scale(.98);filter:brightness(.95)}
+  :root[data-style="frosted"] .icon-btn:active{transform:scale(.94)}
+  :root[data-style="frosted"] .panel.in-r,
+  :root[data-style="frosted"] .panel.in-l{animation:frostIn .42s var(--spring)}
+  @keyframes frostIn{from{opacity:0;transform:translateY(8px) scale(.988);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+
+  /* ---------- ONE UI 9 THEME (squircle geometry + crisp start, long silky settle) ---------- */
+  :root[data-style="oneui"]{
+    --spring:cubic-bezier(.22,.61,.36,1);
+    --bounce:cubic-bezier(.18,.88,.32,1);
+    --bg:#f3f4f7;
+    --card:#ffffff;
+    --border:transparent;
+    --input:#eceef2;
+    --field:#eceef2;
+    --track:#e2e5eb;
+    --on:#16c765;
+    --shadow:0 2px 10px rgba(0,0,0,.03);
+  }
+  @media (prefers-color-scheme: dark){
+    :root[data-style="oneui"]:not([data-theme="light"]){
+      --bg:#000000;
+      --card:#17171a;
+      --border:transparent;
+      --input:#242428;
+      --field:#242428;
+      --track:#323238;
+      --preview:#102518;
+      --sheet:#121215;
+      --group:#1e1e22;
+      --shadow:none;
+    }
+  }
+  :root[data-style="oneui"][data-theme="dark"]{
+    --bg:#000000;
+    --card:#17171a;
+    --border:transparent;
+    --input:#242428;
+    --field:#242428;
+    --track:#323238;
+    --preview:#102518;
+    --sheet:#121215;
+    --group:#1e1e22;
+    --shadow:none;
+  }
+  :root[data-style="oneui"] header{
+    border-radius:0 0 28px 28px;
+    padding:max(14px,env(safe-area-inset-top)) 18px 16px;
+    box-shadow:0 6px 20px rgba(230,0,0,.18);
+  }
+  :root[data-style="oneui"] h1{font-size:23px;font-weight:800;letter-spacing:-.02em}
+  :root[data-style="oneui"] .seg{border-radius:999px;padding:4px}
+  :root[data-style="oneui"] .seg .thumb{border-radius:999px;transition:transform .42s var(--bounce)}
+  :root[data-style="oneui"] .card,
+  :root[data-style="oneui"] .banner{border-radius:26px;padding:18px;margin-bottom:16px}
+  :root[data-style="oneui"] .group{border-radius:24px}
+  :root[data-style="oneui"] .sheet{border-radius:28px 28px 0 0;transition:transform .46s var(--bounce)}
+  :root[data-style="oneui"] input{border-radius:16px;border-color:transparent}
+  :root[data-style="oneui"] .btn,
+  :root[data-style="oneui"] .addbtn,
+  :root[data-style="oneui"] .tick{border-radius:999px}
+  :root[data-style="oneui"] .btn{padding:15px 12px;transition:transform .34s var(--bounce),filter .18s,opacity .2s}
+  :root[data-style="oneui"] .btn:active{transform:scale(.965)}
+  :root[data-style="oneui"] .actions{border-top-color:transparent;box-shadow:0 -4px 18px rgba(0,0,0,.05)}
+  :root[data-style="oneui"] .panel.in-r{animation:oneInR .38s var(--bounce)}
+  :root[data-style="oneui"] .panel.in-l{animation:oneInL .38s var(--bounce)}
+  @keyframes oneInR{from{opacity:0;transform:translateX(20px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes oneInL{from{opacity:0;transform:translateX(-20px) scale(.985)}to{opacity:1;transform:none}}
+
+  #style-seg button{font-size:13px;padding:8px 4px;white-space:nowrap}
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -231,6 +557,24 @@
 </style>
 </head>
 <body>
+<div class="ambient-bg" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+</div>
+<svg class="svg-filters" aria-hidden="true" width="0" height="0">
+  <defs>
+    <filter id="liquid-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="7" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="2.5" result="smooth"/>
+      <feDisplacementMap in="SourceGraphic" in2="smooth" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="liquid-bg-morph" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.008" numOctaves="2" seed="3" result="turb"/>
+      <feDisplacementMap in="SourceGraphic" in2="turb" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
 
 <header>
   <div class="head-row">
@@ -256,7 +600,7 @@
   <section class="panel" id="panel-pledge">
     <div class="card">
       <label class="field" for="leader">Who's leading today?</label>
-      <input id="leader" list="leaders" placeholder="e.g. Ben" autocomplete="off">
+      <input id="leader" list="leaders" placeholder="e.g. Ben" autocomplete="off" enterkeyhint="next">
       <datalist id="leaders"></datalist>
     </div>
     <div class="card">
@@ -264,7 +608,7 @@
       <div class="pledge-grid" id="pledge-fields"></div>
       <p class="hint">Leave a box empty to leave that line out. Linked pledges fill the EOD targets automatically. Pledges and EOD actuals reset at midnight.</p>
     </div>
-    <div class="card">
+    <div class="card" id="pledge-preview-card" hidden>
       <h2>Preview</h2>
       <pre class="preview" id="pledge-preview"></pre>
     </div>
@@ -310,6 +654,15 @@
           <button type="button" data-v="system">System</button>
           <button type="button" data-v="light">Light</button>
           <button type="button" data-v="dark">Dark</button>
+        </div>
+      </div>
+      <div class="group pad">
+        <div class="seg soft" id="style-seg" style="--n:4">
+          <span class="thumb"></span>
+          <button type="button" data-v="classic">Classic</button>
+          <button type="button" data-v="liquid">Liquid</button>
+          <button type="button" data-v="frosted">Frosted</button>
+          <button type="button" data-v="oneui">One UI 9</button>
         </div>
       </div>
 
@@ -395,7 +748,7 @@
     { id:"insurance",  emoji:"⛑️",  label:"Insurance",      pre:"",  suf:"%", defT:"30" },
     { id:"tradein",    emoji:"♻️",  label:"Trade-In",       pre:"",  suf:"",  defT:"" },
     { id:"secondline", emoji:"👯‍♀️", label:"2nd Line",       pre:"",  suf:"%", defT:"15" },
-    { id:"business",   emoji:"💼",  label:"Business (15%)", pre:"",  suf:"",  defT:"" }
+    { id:"business",   emoji:"💼",  label:"Business",       pre:"",  suf:"%", tOnly:true, defT:"15" }
   ];
   // "eod" links a pledge to the EOD line whose target it fills
   var DEFAULT_PLEDGES = [
@@ -428,6 +781,7 @@
   function defaultConfig(){
     return {
       theme:"system",
+      style:"classic",
       metrics:withOn(DEFAULT_METRICS),
       pledges:withOn(DEFAULT_PLEDGES),
       hours:clone(DEFAULT_HOURS),
@@ -441,8 +795,9 @@
     var d = defaultConfig();
     if (!c || typeof c !== "object") return d;
     if (c.theme === "light" || c.theme === "dark" || c.theme === "system") d.theme = c.theme;
+    if (c.style === "classic" || c.style === "liquid" || c.style === "frosted" || c.style === "oneui") d.style = c.style;
     if (Array.isArray(c.metrics)) d.metrics = c.metrics.filter(function(m){ return m && typeof m.id === "string"; }).map(function(m){
-      return { id:m.id, emoji:str(m.emoji,""), label:str(m.label,""), pre:str(m.pre,""), suf:str(m.suf,""), defT:str(m.defT,""), on:m.on !== false };
+      return { id:m.id, emoji:str(m.emoji,""), label:str(m.label,""), pre:str(m.pre,""), suf:str(m.suf,""), tOnly:!!m.tOnly, defT:str(m.defT,""), on:m.on !== false };
     });
     if (Array.isArray(c.pledges)) d.pledges = c.pledges.filter(function(p){ return p && typeof p.id === "string"; }).map(function(p){
       return { id:p.id, emoji:str(p.emoji,""), label:str(p.label,""), eod:str(p.eod,""), on:p.on !== false };
@@ -507,6 +862,12 @@
         if (saved.eod) Object.keys(saved.eod).forEach(function(k){
           var d = saved.eod[k];
           if (d) s.eod[k] = { a:String(d.a || ""), t:String(d.t || ""), o:(d.o === "yes" || d.o === "no") ? d.o : "auto" };
+        });
+        s.config.metrics.forEach(function(m){
+          if (m.id === "business" && m.label === "Business (15%)" && !m.suf && !m.defT) {
+            m.label = "Business"; m.suf = "%"; m.tOnly = true; m.defT = "15";
+            if (s.eod.business && s.eod.business.t === "") s.eod.business.t = "15";
+          }
         });
         s.sent = readFlags(saved.sent); s.notified = readFlags(saved.notified); s.dismissed = readFlags(saved.dismissed);
         ensureEntries(s);
@@ -582,31 +943,42 @@
     v.results = list.map(function(m){
       var d = state.eod[m.id], a = clean(d.a) || "0", t = clean(d.t), ok = isTicked(m);
       if (ok) hit++;
-      return m.emoji + " *" + m.label + ":* " + (m.pre || "") + a + (m.suf || "") + (t !== "" ? "/" + t + (m.suf || "") : "") + (ok ? "✅" : "❌");
+      return m.emoji + " *" + m.label + ":* " + (m.pre || "") + a + (!m.tOnly && m.suf ? m.suf : "") + (t !== "" ? "/" + t + (m.suf || "") : "") + (ok ? "✅" : "❌");
     }).join("\n");
     v.score = hit + "/" + list.length;
     return fill(cfg().templates.eod, v);
   }
   function currentMessage(){ return state.tab === "eod" ? eodMessage() : pledgeMessage(); }
+  function hasPledges(){
+    return activePledges().some(function(p){ return clean(state.pledge[p.id]) !== ""; });
+  }
+  function syncActions(){
+    var canSend = state.tab === "eod" || hasPledges();
+    $("copy").disabled = !canSend;
+    $("whatsapp").disabled = !canSend;
+  }
 
   // ---------- main panels ----------
-  function affixInput(id, value, pre, suf, placeholder){
+  function affixInput(id, value, pre, suf, placeholder, hint){
     var cls = (pre ? "has-pre " : "") + (suf ? "has-suf" : "");
     return '<div class="affix">' +
       (pre ? '<span class="pre">' + esc(pre) + '</span>' : '') +
-      '<input id="' + id + '" class="' + cls + '" inputmode="decimal" autocomplete="off" placeholder="' + placeholder + '" value="' + esc(value) + '">' +
+      '<input id="' + id + '" class="' + cls + '" inputmode="decimal" autocomplete="off" placeholder="' + placeholder + '"' +
+      (hint ? ' enterkeyhint="' + hint + '"' : '') + ' value="' + esc(value) + '">' +
       (suf ? '<span class="suf">' + esc(suf) + '</span>' : '') +
       '</div>';
   }
 
   function buildPledgeFields(){
     var list = activePledges();
-    $("pledge-fields").innerHTML = list.length ? list.map(function(p){
+    $("pledge-fields").innerHTML = list.length ? list.map(function(p, i){
+      var hint = i === list.length - 1 ? "done" : "next";
       return '<div><label class="field" for="p-' + p.id + '">' + esc(p.emoji + " " + p.label) + '</label>' +
-        affixInput("p-" + p.id, state.pledge[p.id], "", "", "–") + '</div>';
+        affixInput("p-" + p.id, state.pledge[p.id], "", "", "–", hint) + '</div>';
     }).join("") : '<p class="empty">No pledge lines. Add some in Settings.</p>';
-    list.forEach(function(p){
-      $("p-" + p.id).addEventListener("input", function(e){
+    list.forEach(function(p, i){
+      var inp = $("p-" + p.id);
+      inp.addEventListener("input", function(e){
         state.pledge[p.id] = e.target.value;
         if (p.eod && state.eod[p.eod]) {
           state.eod[p.eod].t = e.target.value;
@@ -614,30 +986,64 @@
         }
         update();
       });
+      inp.addEventListener("keydown", function(e){
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        var next = list[i + 1] && $("p-" + list[i + 1].id);
+        if (next) next.focus(); else inp.blur();
+      });
     });
   }
 
   function buildEodFields(){
     var list = activeMetrics();
-    $("eod-fields").innerHTML = list.length ? list.map(function(m){
+    $("eod-fields").innerHTML = list.length ? list.map(function(m, i){
       var d = state.eod[m.id];
+      var hint = i === list.length - 1 ? "done" : "next";
       return '<div class="metric">' +
         '<div class="name">' + esc(m.emoji + " " + m.label) + '</div>' +
-        '<div><label class="field" for="a-' + m.id + '">Actual</label>' + affixInput("a-" + m.id, d.a, m.pre, m.suf, "0") + '</div>' +
+        '<div><label class="field" for="a-' + m.id + '">Actual</label>' + affixInput("a-" + m.id, d.a, m.pre, m.tOnly ? "" : m.suf, "0", hint) + '</div>' +
         '<div class="slash">/</div>' +
-        '<div><label class="field" for="t-' + m.id + '">Target</label>' + affixInput("t-" + m.id, d.t, "", m.suf, "none") + '</div>' +
+        '<div><label class="field" for="t-' + m.id + '">Target</label>' + affixInput("t-" + m.id, d.t, "", m.suf, "none", hint) + '</div>' +
         '<button class="tick" id="k-' + m.id + '" type="button" aria-label="Toggle tick for ' + esc(m.label) + '"></button>' +
         '</div>';
     }).join("") : '<p class="empty">No EOD lines. Add some in Settings.</p>';
-    list.forEach(function(m){
-      $("a-" + m.id).addEventListener("input", function(e){ state.eod[m.id].a = e.target.value; update(); });
-      $("t-" + m.id).addEventListener("input", function(e){ state.eod[m.id].t = e.target.value; update(); });
-      $("k-" + m.id).addEventListener("click", function(){
+    var order = [];
+    list.forEach(function(m){ order.push($("a-" + m.id)); });
+    list.forEach(function(m){ order.push($("t-" + m.id)); });
+    list.forEach(function(m){ order.push($("k-" + m.id)); });
+    list.forEach(function(m, i){
+      var a = $("a-" + m.id), t = $("t-" + m.id), k = $("k-" + m.id);
+      a.addEventListener("input", function(e){ state.eod[m.id].a = e.target.value; update(); });
+      t.addEventListener("input", function(e){ state.eod[m.id].t = e.target.value; update(); });
+      a.addEventListener("keydown", function(e){
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        var next = list[i + 1] && $("a-" + list[i + 1].id);
+        if (next) next.focus(); else a.blur();
+      });
+      t.addEventListener("keydown", function(e){
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        var next = list[i + 1] && $("t-" + list[i + 1].id);
+        if (next) next.focus(); else t.blur();
+      });
+      k.addEventListener("click", function(){
         var d = state.eod[m.id];
         // auto -> force the opposite of what auto gives -> back to auto
         if (d.o === "auto") d.o = isTicked(m) ? "no" : "yes";
         else d.o = "auto";
         update();
+      });
+    });
+    order.forEach(function(el, idx){
+      el.addEventListener("keydown", function(e){
+        if (e.key !== "Tab") return;
+        var nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+        if (nextIdx >= 0 && nextIdx < order.length) {
+          e.preventDefault();
+          order[nextIdx].focus();
+        }
       });
     });
   }
@@ -650,8 +1056,11 @@
 
   var lastTick = {};
   function update(){
-    $("pledge-preview").textContent = pledgeMessage();
+    var has = hasPledges();
+    $("pledge-preview-card").hidden = !has;
+    $("pledge-preview").textContent = has ? pledgeMessage() : "";
     $("eod-preview").textContent = eodMessage();
+    syncActions();
     activeMetrics().forEach(function(m){
       var b = $("k-" + m.id); if (!b) return;
       var d = state.eod[m.id], t = isTicked(m);
@@ -667,6 +1076,7 @@
   function setTab(tab, animate){
     var prev = state.tab;
     state.tab = tab;
+    if (animate && prev !== tab) morphSeg($("tabs"));
     $("tabs").style.setProperty("--i", tab === "eod" ? 1 : 0);
     ["pledge","eod"].forEach(function(t){
       $("tab-" + t).setAttribute("aria-selected", t === tab ? "true" : "false");
@@ -678,6 +1088,7 @@
       var p = $("panel-" + tab); void p.offsetWidth;
       p.classList.add(tab === "eod" ? "in-r" : "in-l");
     }
+    syncActions();
     save();
     renderBanner();
     window.scrollTo(0, 0);
@@ -840,8 +1251,16 @@
 
   // ---------- theme ----------
   var themeTimer;
+  function morphSeg(seg){
+    if (REDUCED || cfg().style !== "liquid") return;
+    seg.classList.remove("morphing");
+    void seg.offsetWidth;
+    seg.classList.add("morphing");
+    clearTimeout(seg._morphT);
+    seg._morphT = setTimeout(function(){ seg.classList.remove("morphing"); }, 560);
+  }
   function applyTheme(animate){
-    var t = cfg().theme, root = document.documentElement;
+    var t = cfg().theme, st = cfg().style || "classic", root = document.documentElement;
     if (animate && !REDUCED) {
       root.classList.add("theming");
       clearTimeout(themeTimer);
@@ -849,9 +1268,13 @@
     }
     if (t === "light" || t === "dark") root.setAttribute("data-theme", t);
     else root.removeAttribute("data-theme");
+    root.setAttribute("data-style", st);
     var seg = $("theme-seg"), i = ["system","light","dark"].indexOf(t);
     seg.style.setProperty("--i", i);
     seg.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-v") === t ? "true" : "false"); });
+    var sseg = $("style-seg"), si = ["classic","liquid","frosted","oneui"].indexOf(st);
+    sseg.style.setProperty("--i", si < 0 ? 0 : si);
+    sseg.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-v") === st ? "true" : "false"); });
   }
 
   // ---------- settings: render ----------
@@ -902,7 +1325,8 @@
         '<label class="w2"><span>Name</span><input data-f="label" value="' + esc(x.label) + '" placeholder="e.g. Accessories"></label>' +
         '<label><span>Before value</span><input data-f="pre" value="' + esc(x.pre) + '" placeholder="e.g. £"></label>' +
         '<label><span>After numbers</span><input data-f="suf" value="' + esc(x.suf) + '" placeholder="e.g. %"></label>' +
-        '<label><span>Default target</span><input data-f="defT" value="' + esc(x.defT) + '" inputmode="decimal" placeholder="none"></label>';
+        '<label><span>Default target</span><input data-f="defT" value="' + esc(x.defT) + '" inputmode="decimal" placeholder="none"></label>' +
+        '<label class="w3"><span>Show suffix on</span><select data-f="tOnly"><option value="">Actual and target</option><option value="1"' + (x.tOnly ? ' selected' : '') + '>Target only</option></select></label>';
     } else {
       fields =
         '<label><span>Emoji</span><input data-f="emoji" value="' + esc(x.emoji) + '"></label>' +
@@ -958,7 +1382,11 @@
   // ---------- settings: events ----------
   $("theme-seg").addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
-    cfg().theme = b.getAttribute("data-v"); save(); applyTheme(true);
+    cfg().theme = b.getAttribute("data-v"); save(); morphSeg($("theme-seg")); applyTheme(true);
+  });
+  $("style-seg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    cfg().style = b.getAttribute("data-v"); save(); morphSeg($("style-seg")); applyTheme(true);
   });
   $("set-store").addEventListener("input", function(e){ state.store = e.target.value; update(); });
 
@@ -1061,10 +1489,13 @@
         if (f.x.eod && clean(state.pledge[f.x.id]) && state.eod[f.x.eod]) state.eod[f.x.eod].t = state.pledge[f.x.id];
         f.item.querySelector(".meta").textContent = pledgeMeta(f.x);
         save(); rebuildMain();
+      } else if (e.target.getAttribute("data-f") === "tOnly") {
+        f.x.tOnly = e.target.value === "1";
+        save(); rebuildMain();
       }
     });
     el.addEventListener("input", function(e){
-      var key = e.target.getAttribute("data-f"); if (!key || key === "eod") return;
+      var key = e.target.getAttribute("data-f"); if (!key || key === "eod" || key === "tOnly") return;
       var f = find(e.target); if (!f) return;
       var prevDef = f.x.defT;
       f.x[key] = e.target.value;
@@ -1089,7 +1520,7 @@
   function addLine(kind){
     var el = $(kind === "metric" ? "set-metrics" : "set-pledges");
     var x = kind === "metric"
-      ? { id:uid("m"), emoji:"⭐", label:"", pre:"", suf:"", defT:"", on:true }
+      ? { id:uid("m"), emoji:"⭐", label:"", pre:"", suf:"", tOnly:false, defT:"", on:true }
       : { id:uid("p"), emoji:"⭐", label:"", eod:"", on:true };
     openItems[x.id] = true;
     flip(el, function(){ (kind === "metric" ? cfg().metrics : cfg().pledges).push(x); renderList(kind); });
@@ -1189,6 +1620,7 @@
   }
 
   $("copy").addEventListener("click", function(){
+    if (state.tab === "pledge" && !hasPledges()) return;
     rememberLeader();
     copyText(currentMessage()).then(function(ok){
       if (ok) markSent();
@@ -1197,6 +1629,7 @@
   });
 
   $("whatsapp").addEventListener("click", function(){
+    if (state.tab === "pledge" && !hasPledges()) return;
     rememberLeader();
     markSent();
     // wa.me / api.whatsapp.com redirects corrupt emojis, so go straight to the app on phones
@@ -1214,13 +1647,25 @@
       state.leader = ""; $("leader").value = "";
       cfg().pledges.forEach(function(p){
         state.pledge[p.id] = "";
-        if (p.eod && state.eod[p.eod]) state.eod[p.eod].t = "";
+        if (p.eod && state.eod[p.eod]) {
+          var m = metricById(p.eod);
+          state.eod[p.eod].t = (m && m.defT) || "";
+        }
       });
+      state.sent.pledge = false;
+      state.notified.pledge = false;
+      state.dismissed.pledge = false;
     } else {
       if (!confirm("Clear today's actuals? Targets are kept.")) return;
       Object.keys(state.eod).forEach(function(k){ state.eod[k].a = ""; state.eod[k].o = "auto"; });
+      state.sent.eod = false;
+      state.notified.eod = false;
+      state.dismissed.eod = false;
     }
-    rebuildMain(); toast("Cleared");
+    rebuildMain();
+    renderBanner();
+    updateNextReminder();
+    toast("Cleared");
   });
 
   document.querySelectorAll("#tabs button").forEach(function(b){
@@ -1230,6 +1675,13 @@
   $("leader").value = state.leader;
   $("leader").addEventListener("input", function(e){ state.leader = e.target.value; update(); });
   $("leader").addEventListener("change", rememberLeader);
+  $("leader").addEventListener("keydown", function(e){
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    rememberLeader();
+    var first = $("pledge-fields").querySelector("input");
+    if (first) first.focus(); else $("leader").blur();
+  });
 
   // ---------- daily reset + reminder clock ----------
   // The app may stay open overnight (PWA / background tab), so check again whenever it's shown.

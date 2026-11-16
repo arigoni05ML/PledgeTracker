@@ -1,5 +1,5 @@
 // Offline cache for Pledge & EOD. Bump VERSION whenever you update any file.
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = "pledge-eod-" + VERSION;
 const FILES = [
   "./",
