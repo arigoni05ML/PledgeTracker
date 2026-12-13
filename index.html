@@ -711,7 +711,7 @@
         <textarea id="tpl-eod" rows="6" spellcheck="false"></textarea>
         <div class="chips" data-for="tpl-eod"></div>
       </div>
-      <p class="foot">Tap a tag to insert it. <code>{pledges}</code> and <code>{results}</code> become your lines. Any line with <code>{leader}</code> is left out when no leader is entered. Use *stars* for WhatsApp bold.</p>
+      <p class="foot">Tap a tag to insert it. <code>{greeting}</code> is Morning, Afternoon or Evening depending on today's opening time. <code>{pledges}</code> and <code>{results}</code> become your lines. Any line with <code>{leader}</code> is left out when no leader is entered. Use *stars* for WhatsApp bold.</p>
 
       <div class="sect">Pledge lines</div>
       <div class="group" id="set-pledges"></div>
@@ -768,11 +768,11 @@
     { open:"09:00", close:"18:00", on:true }  // Sat
   ];
   var DEFAULT_TEMPLATES = {
-    pledge: "Morning all\n\n*{leader} is leading {store} Today*\n\n*Today’s Pledges:*\n\n{pledges}",
+    pledge: "{greeting} all\n\n*{leader} is leading {store} Today*\n\n*Today’s Pledges:*\n\n{pledges}",
     eod:    "Eod {store}:\n\n*Today's Result vs Pledge*\n\n{results}"
   };
   var TAGS = {
-    "tpl-pledge": ["{leader}","{store}","{day}","{date}","{pledges}"],
+    "tpl-pledge": ["{greeting}","{leader}","{store}","{day}","{date}","{pledges}"],
     "tpl-eod":    ["{results}","{score}","{store}","{leader}","{day}","{date}"]
   };
 
@@ -807,7 +807,8 @@
       return { open:validTime(h.open) ? h.open : dh.open, close:validTime(h.close) ? h.close : dh.close, on:h.on !== false };
     });
     if (c.templates) {
-      if (typeof c.templates.pledge === "string") d.templates.pledge = c.templates.pledge;
+      // Older templates had "Morning all" hard-coded; switch it to the opening-time greeting
+      if (typeof c.templates.pledge === "string") d.templates.pledge = c.templates.pledge.replace(/^Morning all(?=\n|$)/, "{greeting} all");
       if (typeof c.templates.eod === "string") d.templates.eod = c.templates.eod;
     }
     if (c.reminders) {
@@ -927,9 +928,15 @@
     out = out.replace(/\{(\w+)\}/g, function(m, k){ return Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m; });
     return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/^\s+|\s+$/g, "");
   }
+  // Greeting follows today's opening time: Sunday opens at 13:00, so it's "Afternoon"
+  function greeting(d){
+    var h = cfg().hours[d.getDay()];
+    var m = h.on ? minutes(h.open) : d.getHours() * 60 + d.getMinutes();
+    return m < 12 * 60 ? "Morning" : m < 17 * 60 ? "Afternoon" : "Evening";
+  }
   function baseVars(){
     var d = new Date();
-    return { store:storeName(), leader:clean(state.leader), day:DAY_NAMES[d.getDay()], date:d.toLocaleDateString("en-GB") };
+    return { store:storeName(), leader:clean(state.leader), day:DAY_NAMES[d.getDay()], date:d.toLocaleDateString("en-GB"), greeting:greeting(d) };
   }
   function pledgeMessage(){
     var v = baseVars();
